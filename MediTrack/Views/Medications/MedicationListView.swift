@@ -66,6 +66,8 @@ struct MedicationListView: View {
     // deletes medications at the given positions
     private func deleteMedications(at offsets: IndexSet) {
         for index in offsets {
+            // cancel the notification before deleting
+            NotificationManager.shared.cancelNotification(for: medications[index])
             modelContext.delete(medications[index])
         }
     }

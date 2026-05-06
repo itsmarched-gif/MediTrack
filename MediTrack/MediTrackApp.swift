@@ -26,6 +26,11 @@ struct MediTrackApp: App {
         }
     }()
 
+    // ask for notification permission when the app starts
+    init() {
+        NotificationManager.shared.requestPermission()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()

@@ -83,14 +83,14 @@ struct MedicationFormView: View {
 
     private func saveMedication() {
         if let med = medicationToEdit {
-            // update the existing medication
             med.name = name
             med.dosage = dosage
             med.frequency = frequency
             med.reminderTime = reminderTime
             med.notes = notes
+            // reschedule the notification with updated details
+            NotificationManager.shared.scheduleNotification(for: med)
         } else {
-            // create a new medication
             let medication = Medication(
                 name: name,
                 dosage: dosage,
@@ -99,6 +99,7 @@ struct MedicationFormView: View {
                 notes: notes
             )
             modelContext.insert(medication)
+            NotificationManager.shared.scheduleNotification(for: medication)
         }
         dismiss()
     }
