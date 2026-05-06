@@ -53,12 +53,10 @@ struct HomeView: View {
             }
             .navigationTitle("Today")
             // check notification permission when the screen appears
-            .onAppear {
-                UNUserNotificationCenter.current().getNotificationSettings { settings in
-                    DispatchQueue.main.async {
-                        notificationsDenied = settings.authorizationStatus == .denied
-                    }
-                }
+            .onAppear(perform: checkNotificationStatus)
+            // re-check when the user comes back from Settings
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+                checkNotificationStatus()
             }
         }
     }
@@ -133,6 +131,15 @@ struct HomeView: View {
     private func logDose(for medication: Medication, taken: Bool) {
         let record = DoseRecord(date: Date(), wasTaken: taken, medication: medication)
         modelContext.insert(record)
+    }
+
+    // checks if the user has denied notification permissions
+    private func checkNotificationStatus() {
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            DispatchQueue.main.async {
+                notificationsDenied = settings.authorizationStatus == .denied
+            }
+        }
     }
 }
 
