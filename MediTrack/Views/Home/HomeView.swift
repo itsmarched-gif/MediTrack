@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import UserNotifications
 
 struct HomeView: View {
 
@@ -15,6 +16,7 @@ struct HomeView: View {
     private var medications: [Medication]
 
     @Environment(\.modelContext) private var modelContext
+    @State private var notificationsDenied = false
 
     var body: some View {
         NavigationStack {
@@ -27,6 +29,22 @@ struct HomeView: View {
                     )
                 } else {
                     List {
+                        // warn the user if notifications are turned off
+                        if notificationsDenied {
+                            Section {
+                                Button {
+                                    // opens MediTrack's notification settings directly
+                                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                                        UIApplication.shared.open(url)
+                                    }
+                                } label: {
+                                    Label("Notifications are disabled, Tap here to enable them.", systemImage: "bell.slash.fill")
+                                        .font(.subheadline)
+                                        .foregroundStyle(.orange)
+                                }
+                            }
+                        }
+
                         ForEach(medications) { medication in
                             medicationCard(for: medication)
                         }
@@ -34,6 +52,14 @@ struct HomeView: View {
                 }
             }
             .navigationTitle("Today")
+            // check notification permission when the screen appears
+            .onAppear {
+                UNUserNotificationCenter.current().getNotificationSettings { settings in
+                    DispatchQueue.main.async {
+                        notificationsDenied = settings.authorizationStatus == .denied
+                    }
+                }
+            }
         }
     }
 
