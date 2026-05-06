@@ -2,7 +2,7 @@
 //  MediTrackApp.swift
 //  MediTrack
 //
-//  Created by Hamza Abdi on 06/05/2026.
+//  The main entry point for the app. Sets up SwiftData storage.
 //
 
 import SwiftUI
@@ -10,9 +10,12 @@ import SwiftData
 
 @main
 struct MediTrackApp: App {
+
     var sharedModelContainer: ModelContainer = {
+        // tell SwiftData which models to store in the database
         let schema = Schema([
-            Item.self,
+            Medication.self,
+            DoseRecord.self,
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
@@ -27,6 +30,7 @@ struct MediTrackApp: App {
         WindowGroup {
             ContentView()
         }
+        // makes the database available to every view in the app
         .modelContainer(sharedModelContainer)
     }
 }
