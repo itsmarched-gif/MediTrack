@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct SettingsView: View {
 
@@ -13,6 +14,9 @@ struct SettingsView: View {
     @AppStorage("largeTextEnabled") private var largeTextEnabled = false
     @AppStorage("highContrastEnabled") private var highContrastEnabled = false
     @AppStorage("notificationsEnabled") private var notificationsEnabled = true
+
+    @Query(filter: #Predicate<Medication> { $0.isActive })
+    private var medications: [Medication]
 
     var body: some View {
         NavigationStack {
@@ -24,6 +28,13 @@ struct SettingsView: View {
 
                 Section("Notifications") {
                     Toggle("Enable Reminders", isOn: $notificationsEnabled)
+                        .onChange(of: notificationsEnabled) { _, isOn in
+                            if isOn {
+                                NotificationManager.shared.rescheduleAll(for: medications)
+                            } else {
+                                NotificationManager.shared.cancelAllNotifications()
+                            }
+                        }
                 }
 
                 Section("About") {

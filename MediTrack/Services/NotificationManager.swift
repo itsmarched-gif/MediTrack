@@ -53,4 +53,16 @@ class NotificationManager {
     func cancelNotification(for medication: Medication) {
         centre.removePendingNotificationRequests(withIdentifiers: [medication.notificationID])
     }
+
+    // cancels all pending notifications
+    func cancelAllNotifications() {
+        centre.removeAllPendingNotificationRequests()
+    }
+
+    // reschedules notifications for all active medications
+    func rescheduleAll(for medications: [Medication]) {
+        for medication in medications where medication.isActive {
+            scheduleNotification(for: medication)
+        }
+    }
 }

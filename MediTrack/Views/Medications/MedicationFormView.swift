@@ -12,6 +12,7 @@ struct MedicationFormView: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @AppStorage("notificationsEnabled") private var notificationsEnabled = true
 
     // if editing, this holds the existing medication
     var medicationToEdit: Medication?
@@ -88,8 +89,10 @@ struct MedicationFormView: View {
             med.frequency = frequency
             med.reminderTime = reminderTime
             med.notes = notes
-            // reschedule the notification with updated details
-            NotificationManager.shared.scheduleNotification(for: med)
+            // only schedule if notifications are enabled in settings
+            if notificationsEnabled {
+                NotificationManager.shared.scheduleNotification(for: med)
+            }
         } else {
             let medication = Medication(
                 name: name,
@@ -99,7 +102,9 @@ struct MedicationFormView: View {
                 notes: notes
             )
             modelContext.insert(medication)
-            NotificationManager.shared.scheduleNotification(for: medication)
+            if notificationsEnabled {
+                NotificationManager.shared.scheduleNotification(for: medication)
+            }
         }
         dismiss()
     }
