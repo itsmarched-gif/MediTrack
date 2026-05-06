@@ -2,21 +2,115 @@
 //  HomeView.swift
 //  MediTrack
 //
-//  Dashboard showing today's medications.
+//  Dashboard showing today's medications with take/skip buttons.
 //
 
 import SwiftUI
+import SwiftData
 
 struct HomeView: View {
 
+    // fetch all active medications from the database
+    @Query(filter: #Predicate<Medication> { $0.isActive })
+    private var medications: [Medication]
+
+    @Environment(\.modelContext) private var modelContext
+
     var body: some View {
         NavigationStack {
-            Text("Home - Coming Soon")
-                .navigationTitle("Today")
+            Group {
+                if medications.isEmpty {
+                    ContentUnavailableView(
+                        "No Medications",
+                        systemImage: "pill.fill",
+                        description: Text("Add a medication from the Medications tab to get started.")
+                    )
+                } else {
+                    List {
+                        ForEach(medications) { medication in
+                            medicationCard(for: medication)
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Today")
         }
+    }
+
+    // builds a card for each medication with take/skip buttons
+    private func medicationCard(for medication: Medication) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(medication.name)
+                        .font(.headline)
+
+                    Text(medication.dosage)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer()
+
+                // show the reminder time
+                Text(medication.reminderTime, format: .dateTime.hour().minute())
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            // check if a dose has already been logged today
+            if let todayRecord = todayRecord(for: medication) {
+                HStack {
+                    Image(systemName: todayRecord.wasTaken ? "checkmark.circle.fill" : "xmark.circle.fill")
+                        .foregroundStyle(todayRecord.wasTaken ? .green : .orange)
+                    Text(todayRecord.wasTaken ? "Taken" : "Skipped")
+                        .font(.subheadline)
+                        .foregroundStyle(todayRecord.wasTaken ? .green : .orange)
+                }
+            } else {
+                // no record yet today, show take/skip buttons
+                HStack(spacing: 12) {
+                    Button {
+                        logDose(for: medication, taken: true)
+                    } label: {
+                        Label("Take", systemImage: "checkmark")
+                            .font(.subheadline.weight(.medium))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.green)
+
+                    Button {
+                        logDose(for: medication, taken: false)
+                    } label: {
+                        Label("Skip", systemImage: "xmark")
+                            .font(.subheadline.weight(.medium))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.orange)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    // checks if there's already a dose record for today
+    private func todayRecord(for medication: Medication) -> DoseRecord? {
+        let calendar = Calendar.current
+        return medication.doseRecords.first { record in
+            calendar.isDateInToday(record.date)
+        }
+    }
+
+    // creates a new dose record and links it to the medication
+    private func logDose(for medication: Medication, taken: Bool) {
+        let record = DoseRecord(date: Date(), wasTaken: taken, medication: medication)
+        modelContext.insert(record)
     }
 }
 
 #Preview {
     HomeView()
+        .modelContainer(for: Medication.self, inMemory: true)
 }
