@@ -11,6 +11,7 @@ import SwiftData
 struct MedicationListView: View {
 
     @Query private var medications: [Medication]
+    @Environment(\.modelContext) private var modelContext
     @State private var showingAddForm = false
 
     var body: some View {
@@ -34,6 +35,7 @@ struct MedicationListView: View {
                                     .foregroundStyle(.secondary)
                             }
                         }
+                        .onDelete(perform: deleteMedications)
                     }
                 }
             }
@@ -50,6 +52,12 @@ struct MedicationListView: View {
             .sheet(isPresented: $showingAddForm) {
                 MedicationFormView()
             }
+        }
+    }
+    // deletes medications at the given positions
+    private func deleteMedications(at offsets: IndexSet) {
+        for index in offsets {
+            modelContext.delete(medications[index])
         }
     }
 }
