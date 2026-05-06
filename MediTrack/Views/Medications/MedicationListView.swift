@@ -13,6 +13,7 @@ struct MedicationListView: View {
     @Query private var medications: [Medication]
     @Environment(\.modelContext) private var modelContext
     @State private var showingAddForm = false
+    @State private var medicationToEdit: Medication?
 
     var body: some View {
         NavigationStack {
@@ -26,14 +27,19 @@ struct MedicationListView: View {
                 } else {
                     List {
                         ForEach(medications) { medication in
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(medication.name)
-                                    .font(.headline)
+                            Button {
+                                medicationToEdit = medication
+                            } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(medication.name)
+                                        .font(.headline)
 
-                                Text("\(medication.dosage) — \(medication.frequency)")
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
+                                    Text("\(medication.dosage) — \(medication.frequency)")
+                                        .font(.subheadline)
+                                        .foregroundStyle(.secondary)
+                                }
                             }
+                            .tint(.primary)
                         }
                         .onDelete(perform: deleteMedications)
                     }
@@ -51,6 +57,9 @@ struct MedicationListView: View {
             }
             .sheet(isPresented: $showingAddForm) {
                 MedicationFormView()
+            }
+            .sheet(item: $medicationToEdit) { medication in
+                MedicationFormView(medicationToEdit: medication)
             }
         }
     }

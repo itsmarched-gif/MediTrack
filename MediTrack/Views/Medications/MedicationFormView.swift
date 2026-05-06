@@ -13,6 +13,9 @@ struct MedicationFormView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
+    // if editing, this holds the existing medication
+    var medicationToEdit: Medication?
+
     // form fields with default values
     @State private var name = ""
     @State private var dosage = ""
@@ -22,6 +25,9 @@ struct MedicationFormView: View {
 
     // frequency options for the picker
     private let frequencyOptions = ["Daily", "Twice a day", "Weekly", "As needed"]
+
+    // true when we're editing an existing medication
+    private var isEditing: Bool { medicationToEdit != nil }
 
     var body: some View {
         NavigationStack {
@@ -46,7 +52,7 @@ struct MedicationFormView: View {
                         .lineLimit(3...5)
                 }
             }
-            .navigationTitle("Add Medication")
+            .navigationTitle(isEditing ? "Edit Medication" : "Add Medication")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -62,19 +68,38 @@ struct MedicationFormView: View {
                     .disabled(name.isEmpty || dosage.isEmpty)
                 }
             }
+            // pre-fill the form fields when editing
+            .onAppear {
+                if let med = medicationToEdit {
+                    name = med.name
+                    dosage = med.dosage
+                    frequency = med.frequency
+                    reminderTime = med.reminderTime
+                    notes = med.notes
+                }
+            }
         }
     }
 
-    // creates a new medication and saves it to the database
     private func saveMedication() {
-        let medication = Medication(
-            name: name,
-            dosage: dosage,
-            frequency: frequency,
-            reminderTime: reminderTime,
-            notes: notes
-        )
-        modelContext.insert(medication)
+        if let med = medicationToEdit {
+            // update the existing medication
+            med.name = name
+            med.dosage = dosage
+            med.frequency = frequency
+            med.reminderTime = reminderTime
+            med.notes = notes
+        } else {
+            // create a new medication
+            let medication = Medication(
+                name: name,
+                dosage: dosage,
+                frequency: frequency,
+                reminderTime: reminderTime,
+                notes: notes
+            )
+            modelContext.insert(medication)
+        }
         dismiss()
     }
 }
