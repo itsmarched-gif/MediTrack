@@ -10,6 +10,9 @@ import SwiftData
 
 struct ContentView: View {
 
+    @AppStorage("largeTextEnabled") private var largeTextEnabled = false
+    @AppStorage("highContrastEnabled") private var highContrastEnabled = false
+
     var body: some View {
         TabView {
             HomeView()
@@ -32,6 +35,11 @@ struct ContentView: View {
                     Label("Settings", systemImage: "gearshape.fill")
                 }
         }
+        // apply large text across the whole app when toggled
+        .dynamicTypeSize(largeTextEnabled ? .xxxLarge : .medium)
+        // boost contrast across the whole app when toggled
+        .tint(highContrastEnabled ? .primary : .accentColor)
+        .fontWeight(highContrastEnabled ? .bold : .regular)
     }
 }
 
